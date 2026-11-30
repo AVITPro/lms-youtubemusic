@@ -96,6 +96,14 @@ sub getNextTrack {
 		my $res = shift || {};
 		if ($res->{ok}) {
 			main::INFOLOG && $log->info("ready $vid in $res->{secs}s");
+			if (my $d = $res->{duration}) {
+				$song->duration($d);
+				my $meta = $cache->get("ytm_meta_$vid") || {};
+				if (!$meta->{duration}) {
+					$meta->{duration} = $d;
+					$class->cacheMeta($vid, $meta);
+				}
+			}
 			_prefetchNext($song);
 			$successCb->();
 		}

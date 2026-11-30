@@ -18,4 +18,4 @@ class YoutubeDL:
             # url only works with the client's own header (like googlevideo + client UA)
             return {"url": base + "&need=1", "ext": "m4a", "protocol": "https", "filesize": size,
                     "http_headers": {"X-Client": "visionos"}}
-        return {"url": base, "ext": "m4a", "filesize": size}
+        return {"url": base, "ext": "m4a", "filesize": size, "duration": 40}

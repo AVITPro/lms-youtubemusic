@@ -40,7 +40,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from mp4adts import Converter, Mp4Error   # noqa: E402
 
-VERSION = "1.0.9"
+VERSION = "1.0.10"
 log = logging.getLogger("ytmhelper")
 
 ARGS = None
@@ -51,6 +51,7 @@ YT_MTIME = -1
 META = {}                      # vid -> dict
 URLS = {}                      # vid -> (time, url, filesize)
 HOME_CACHE = {}
+DURATION = {}                 # vid -> seconds (from yt-dlp)
 LIST_CACHE = {}                # key -> (time, title, items)
 POOL = concurrent.futures.ThreadPoolExecutor(max_workers=2)
 INFLIGHT = {}
@@ -449,12 +450,17 @@ def _shelf_items(shelf):
 
 def meta_for(vid):
     m = META.get(vid)
-    if m:
+    if m and m.get("duration"):
+        return m
+    d = DURATION.get(vid)
+    if m and d:
+        m["duration"] = d
         return m
     try:
         s = api().get_song(vid).get("videoDetails", {})
-        m = {"title": s.get("title", ""), "artist": s.get("author", ""), "album": "",
-             "image": _thumb(s.get("thumbnail") or {}), "duration": int(s.get("lengthSeconds") or 0)}
+        new = {"title": s.get("title", ""), "artist": s.get("author", ""), "album": "",
+               "image": _thumb(s.get("thumbnail") or {}), "duration": int(s.get("lengthSeconds") or 0)}
+        m = dict(new, **{k: v for k, v in (m or {}).items() if v})
         META[vid] = m
         return m
     except Exception as e:
@@ -524,6 +530,8 @@ def _extract(vid, fast):
         raise RuntimeError("no audio url")
     if fmt.get("protocol") not in (None, "https", "http"):
         raise RuntimeError("unsupported protocol %s" % fmt.get("protocol"))
+    if info.get("duration"):
+        DURATION[vid] = int(info["duration"])
     return url, fmt.get("filesize") or info.get("filesize") or 0, dict(fmt.get("http_headers") or info.get("http_headers") or {})
 
 
@@ -655,8 +663,10 @@ class Handler(BaseHTTPRequestHandler):
             if u.path.startswith("/resolve/"):
                 t0 = time.time()
                 try:
-                    resolve(u.path[9:])
-                    return self._json({"ok": 1, "secs": round(time.time() - t0, 1)})
+                    vid = u.path[9:]
+                    resolve(vid)
+                    dur = DURATION.get(vid) or (META.get(vid) or {}).get("duration") or 0
+                    return self._json({"ok": 1, "secs": round(time.time() - t0, 1), "duration": dur})
                 except Exception as e:
                     return self._json({"ok": 0, "error": str(e)})
             if u.path == "/prefetch":
