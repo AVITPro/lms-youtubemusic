@@ -28,7 +28,7 @@ try:
     r = j("/browse?" + urllib.parse.urlencode({"path": "search", "search": "Kent"}))
     types = [(i["type"], i.get("path") or i.get("vid")) for i in r["items"]]
     check(types == [("audio", "v0"), ("playlist", "album:MPREb_x"), ("link", "artist:UCkent")], "search: song, album, artist (podcast skipped)")
-    check(r["items"][0]["image"].endswith("=w300-h300-l90-rj"), "cover resized to 300px")
+    check(r["items"][0]["image"].endswith("=w400-h400-l90-rj"), "cover resized to 400px")
     check(r["items"][0]["line2"] == "Kent - Isola", "line2 artist - album")
     al = j("/browse?path=album:MPREb_x")
     check(len(al["items"]) == 3 and al["items"][0]["album"] == "Isola", "album tracks inherit album name: %r" % al["items"][0].get("album"))
