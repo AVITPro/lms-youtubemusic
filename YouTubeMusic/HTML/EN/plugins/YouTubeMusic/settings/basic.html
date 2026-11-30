@@ -41,8 +41,8 @@
 
 	[% WRAPPER setting title="PLUGIN_YOUTUBEMUSIC_MENU" desc="PLUGIN_YOUTUBEMUSIC_MENU_DESC" %]
 		<select class="stdedit" name="pref_menu">
-			<option value="radios" [% IF prefs.pref_menu != 'apps' %]selected[% END %]>[% "PLUGIN_YOUTUBEMUSIC_MENU_RADIOS" | string %]</option>
-			<option value="apps" [% IF prefs.pref_menu == 'apps' %]selected[% END %]>[% "PLUGIN_YOUTUBEMUSIC_MENU_APPS" | string %]</option>
+			<option value="apps" [% IF prefs.pref_menu != 'radios' %]selected[% END %]>[% "PLUGIN_YOUTUBEMUSIC_MENU_APPS" | string %]</option>
+			<option value="radios" [% IF prefs.pref_menu == 'radios' %]selected[% END %]>[% "PLUGIN_YOUTUBEMUSIC_MENU_RADIOS" | string %]</option>
 		</select>
 	[% END %]
 

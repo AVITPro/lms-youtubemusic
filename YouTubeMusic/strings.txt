@@ -93,16 +93,16 @@ PLUGIN_YOUTUBEMUSIC_MENU
 	SV	Visa i menyn
 
 PLUGIN_YOUTUBEMUSIC_MENU_DESC
-	EN	Internet Radio makes YouTube Music visible in RTI / Fusion Research (OMS) controllers, next to DI.FM. Restart LMS after changing.
-	SV	Internetradio gör att YouTube Music syns i RTI / Fusion Research (OMS), bredvid DI.FM. Starta om LMS efter ändring.
+	EN	My Apps lets RTI / Fusion Research (OMS) put YouTube Music directly on its Home page (/service/ytmusic). Internet Radio lists it next to DI.FM instead. Restart Lyrion after changing.
+	SV	Mina appar gör att RTI / Fusion Research (OMS) kan lägga YouTube Music direkt på Home-sidan (/service/ytmusic). Internetradio visar den i stället bredvid DI.FM. Starta om Lyrion efter ändring.
 
 PLUGIN_YOUTUBEMUSIC_MENU_RADIOS
-	EN	Internet Radio (recommended for RTI)
-	SV	Internetradio (rekommenderas för RTI)
+	EN	Internet Radio
+	SV	Internetradio
 
 PLUGIN_YOUTUBEMUSIC_MENU_APPS
-	EN	My Apps
-	SV	Mina appar
+	EN	My Apps (recommended, needed for RTI Home)
+	SV	Mina appar (rekommenderas, krävs för RTI Home)
 
 PLUGIN_YOUTUBEMUSIC_COVERS
 	EN	Cover size for RTI
