@@ -51,6 +51,11 @@
 		[% "PLUGIN_YOUTUBEMUSIC_LISTSIZE" | string %] <input type="text" class="stdedit" name="pref_listsize" value="[% prefs.pref_listsize | html %]" size="4"> px
 	[% END %]
 
+	[% WRAPPER setting title="PLUGIN_YOUTUBEMUSIC_ALLCOVERS" desc="PLUGIN_YOUTUBEMUSIC_ALLCOVERS_DESC" %]
+		<input type="checkbox" name="pref_allcovers" id="pref_allcovers" value="1" [% IF prefs.pref_allcovers %]checked[% END %]>
+		<label for="pref_allcovers">[% "PLUGIN_YOUTUBEMUSIC_ALLCOVERS_LABEL" | string %]</label>
+	[% END %]
+
 	[% WRAPPER setting title="PLUGIN_YOUTUBEMUSIC_PORT" desc="PLUGIN_YOUTUBEMUSIC_PORT_DESC" %]
 		<input type="text" class="stdedit" name="pref_port" value="[% prefs.pref_port | html %]" size="6">
 	[% END %]

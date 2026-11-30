@@ -119,3 +119,15 @@ PLUGIN_YOUTUBEMUSIC_NPSIZE
 PLUGIN_YOUTUBEMUSIC_LISTSIZE
 	EN	Lists
 	SV	Listor
+
+PLUGIN_YOUTUBEMUSIC_ALLCOVERS
+	EN	Covers for other services
+	SV	Omslag för andra tjänster
+
+PLUGIN_YOUTUBEMUSIC_ALLCOVERS_DESC
+	EN	Also deliver the covers of Spotify, DI.FM, Qobuz etc. to RTI / OMS in a form it can show (same sizes as above). Restart Lyrion after changing.
+	SV	Leverera även omslagen från Spotify, DI.FM, Qobuz m.fl. till RTI / OMS i en form den kan visa (samma storlekar som ovan). Starta om Lyrion efter ändring.
+
+PLUGIN_YOUTUBEMUSIC_ALLCOVERS_LABEL
+	EN	On (recommended for RTI)
+	SV	På (rekommenderas för RTI)

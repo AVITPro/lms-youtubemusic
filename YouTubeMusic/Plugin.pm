@@ -28,7 +28,7 @@ my $log = Slim::Utils::Log->addLogCategory({
 });
 
 my $prefs = preferences('plugin.youtubemusic');
-$prefs->init({ port => 9723, menu => 'radios', npsize => 300, listsize => 212 });
+$prefs->init({ port => 9723, menu => 'radios', npsize => 300, listsize => 212, allcovers => 1 });
 
 my $pluginDir;
 
@@ -50,6 +50,7 @@ sub initPlugin {
 	);
 
 	_guardTouchToPlay();
+	_rtiCoversForAll() if $prefs->get('allcovers');
 
 	# covers for RTI / OMS (see ProtocolHandler::coverUrl)
 	Slim::Web::Pages->addRawFunction($_, \&Plugins::YouTubeMusic::ProtocolHandler::coverHandler) for ('/ytmcover', 'ytmcover');
@@ -103,6 +104,31 @@ sub _prewarmImages {
 		Slim::Networking::SimpleAsyncHTTP->new(sub {}, sub {}, { timeout => 30 })
 			->get("http://127.0.0.1:$port/$img");
 	}
+}
+
+# Other services (Spotify/Spotty, DI.FM, Qobuz...) hand Lyrion https cover
+# URLs, which Lyrion turns into "/imageproxy/<long %-escaped URL>/image.png"
+# for remote controls - RTI / OMS can't show those (antenna picture or
+# nothing). Give the CLI / JSON-RPC answers (what OMS reads) the same short
+# "ytmcover?..." cover links that YouTube Music uses. The web pages
+# (Slim::Web::XMLBrowser) are not affected.
+sub _rtiCoversForAll {
+	no warnings 'redefine';
+	require Slim::Control::XMLBrowser;
+	require Slim::Control::Queries;
+	for my $pkg (qw(Slim::Control::XMLBrowser Slim::Control::Queries)) {
+		my $orig = $pkg->can('proxiedImage') || next;
+		my $pref = $pkg eq 'Slim::Control::Queries' ? 'npsize' : 'listsize';
+		no strict 'refs';
+		*{"${pkg}::proxiedImage"} = sub {
+			my ($url, $force) = @_;
+			if (!$force && $url && $url =~ m{^https?://}i && $url !~ m{^https?://(?:127\.0\.0\.1|localhost)[:/]}i) {
+				return Plugins::YouTubeMusic::ProtocolHandler::coverUrl($url, $prefs->get($pref));
+			}
+			return $orig->(@_);
+		};
+	}
+	main::INFOLOG && $log->info("RTI-friendly covers enabled for all services");
 }
 
 sub shutdownPlugin {
