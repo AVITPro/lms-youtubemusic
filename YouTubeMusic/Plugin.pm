@@ -74,6 +74,15 @@ sub _guardTouchToPlay {
 	};
 }
 
+# Covers as a local, already-resized Lyrion image URL. The plain imageproxy
+# URL only redirects to https://..., which RTI / OMS can't load; the sized
+# one is fetched and served by Lyrion itself (and skins leave it as is).
+sub _img {
+	my $url = shift || return;
+	return $url unless $url =~ /^https?:/;
+	return '/imageproxy/' . uri_escape_utf8($url) . '/image_300x300_o.png';
+}
+
 sub shutdownPlugin {
 	Plugins::YouTubeMusic::Helper->shutdown;
 }
@@ -124,7 +133,7 @@ sub _item {
 			line2     => $i->{line2},
 			url       => $url,
 			play      => $url,
-			image     => $i->{image},
+			image     => _img($i->{image}),
 			duration  => $i->{duration},
 			on_select => 'play',
 			playall   => 1,
@@ -146,7 +155,7 @@ sub _item {
 			name        => $i->{name},
 			url         => \&handleFeed,
 			passthrough => [{ path => $i->{path} }],
-			image       => $i->{image} || __PACKAGE__->_pluginDataFor('icon'),
+			image       => _img($i->{image}) || __PACKAGE__->_pluginDataFor('icon'),
 		};
 		if ($type eq 'playlist') {
 			# lets Lyrion (and RTI) store albums/playlists as favorites

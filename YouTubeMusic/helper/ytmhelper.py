@@ -40,7 +40,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from mp4adts import Converter, Mp4Error   # noqa: E402
 
-VERSION = "1.0.6"
+VERSION = "1.0.7"
 log = logging.getLogger("ytmhelper")
 
 ARGS = None
@@ -309,11 +309,11 @@ def track_item(t, album_art=""):
 
 
 def L(key):
-    sv = {"search": "Sök", "liked": "Gillade låtar", "playlists": "Mina spellistor", "albums": "Mina album",
+    sv = {"search": "Sök", "liked": "Gillade låtar", "quick": "Snabbval", "playlists": "Mina spellistor", "albums": "Mina album",
           "artists": "Mina artister", "home": "Hem / rekommenderat", "top": "Populära låtar",
           "radio": "Starta radio från låten", "history": "Nyligen spelat", "signin": "Logga in i inställningarna för att se ditt bibliotek",
           "notready": "YouTube Music installeras fortfarande (%s) - försök igen om en stund"}
-    en = {"search": "Search", "liked": "Liked songs", "playlists": "My playlists", "albums": "My albums",
+    en = {"search": "Search", "liked": "Liked songs", "quick": "Quick picks", "playlists": "My playlists", "albums": "My albums",
           "artists": "My artists", "home": "Home / recommended", "top": "Top songs", "radio": "Start radio from this song",
           "history": "Recently played", "signin": "Sign in under settings to see your library",
           "notready": "YouTube Music is still installing (%s) - try again shortly"}
@@ -333,6 +333,7 @@ def browse(path, search=""):
         items = [{"type": "search", "name": L("search"), "path": "search"}]
         if signed_in():
             items += [link(L("liked"), "playlist:LM", playable=True),
+                      link(L("quick"), "quick:", playable=True),
                       link(L("playlists"), "library:playlists"),
                       link(L("albums"), "library:albums"),
                       link(L("artists"), "library:artists"),
@@ -418,20 +419,32 @@ def _load(yt, kind, ident, search):
     if kind == "shelf":
         res = HOME_CACHE.get("home") or yt.get_home(limit=8)
         shelf = res[int(ident)] if ident.isdigit() and int(ident) < len(res) else {}
-        out = []
-        for c in shelf.get("contents", []):
-            if c.get("videoId"):
-                e = track_item(c)
-            elif str(c.get("browseId", "")).startswith("MPRE"):
-                e = link(c.get("title", ""), "album:" + c["browseId"], _thumb(c), True)
-            elif c.get("playlistId"):
-                e = link(c.get("title", ""), "playlist:" + c["playlistId"], _thumb(c), True)
-            else:
-                e = None
-            if e:
-                out.append(e)
-        return shelf.get("title", ""), out
+        return shelf.get("title", ""), _shelf_items(shelf)
+    if kind == "quick":
+        res = yt.get_home(limit=8)
+        HOME_CACHE["home"] = res
+        names = ("quick picks", "snabbval")
+        shelf = next((x for x in res if str(x.get("title", "")).strip().lower() in names), None)
+        if shelf is None:   # other language: the first shelf that is only songs
+            shelf = next((x for x in res if x.get("contents") and all(c.get("videoId") for c in x["contents"])), {})
+        return L("quick"), _shelf_items(shelf)
     return "", []
+
+
+def _shelf_items(shelf):
+    out = []
+    for c in shelf.get("contents", []) or []:
+        if c.get("videoId"):
+            e = track_item(c)
+        elif str(c.get("browseId", "")).startswith("MPRE"):
+            e = link(c.get("title", ""), "album:" + c["browseId"], _thumb(c), True)
+        elif c.get("playlistId"):
+            e = link(c.get("title", ""), "playlist:" + c["playlistId"], _thumb(c), True)
+        else:
+            e = None
+        if e:
+            out.append(e)
+    return out
 
 
 def meta_for(vid):

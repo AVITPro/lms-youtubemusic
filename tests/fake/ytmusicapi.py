@@ -16,6 +16,9 @@ class YTMusic:
         return {"title": "Liked Music", "tracks": SONGS}
     def get_playlist(self, p, limit=0): return {"title": "PL " + p, "tracks": SONGS[:2]}
     def get_library_playlists(self, limit=0): return [{"playlistId": "PL1", "title": "Bil"}]
+    def get_home(self, limit=0):
+        return [{"title": "Mixed for you", "contents": [{"playlistId": "RDX", "title": "Mix 1"}]},
+                {"title": "Quick picks", "contents": SONGS[:2]}]
     def get_song(self, vid): return {"videoDetails": {"title": "T " + vid, "author": "A", "lengthSeconds": "40", "thumbnail": {"thumbnails": []}}}
 def setup(filepath, headers_raw):
     h = {}
