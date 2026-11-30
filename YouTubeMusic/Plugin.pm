@@ -74,15 +74,7 @@ sub _guardTouchToPlay {
 	};
 }
 
-# Covers through Lyrion's image proxy, as a path *without* a leading slash:
-# RTI / OMS fetches "get_art" only for such relative paths (with a leading
-# "/" it returns its default antenna picture). Skins add the web root and
-# their own size to it.
-sub _img {
-	my $url = shift || return;
-	return $url unless $url =~ /^https?:/;
-	return 'imageproxy/' . uri_escape_utf8($url) . '/image.jpg';
-}
+sub _img { Plugins::YouTubeMusic::ProtocolHandler::coverUrl(@_) }
 
 sub shutdownPlugin {
 	Plugins::YouTubeMusic::Helper->shutdown;

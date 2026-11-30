@@ -25,6 +25,16 @@ sub vidFromUrl {
 	return $url =~ m{^ytmusic://([A-Za-z0-9_-]{6,20})(?:[.?#]|$)} ? $1 : undef;
 }
 
+# Covers through Lyrion's image proxy, as a path *without* a leading slash:
+# RTI / OMS fetches art ("get_art") only for such relative paths (with a
+# leading "/" it gives its default antenna picture, or nothing). Skins add
+# the web root and their own size to it.
+sub coverUrl {
+	my $url = shift || return;
+	return $url unless $url =~ /^https?:/;
+	return 'imageproxy/' . uri_escape_utf8($url) . '/image.jpg';
+}
+
 sub cacheMeta {
 	my ($class, $vid, $meta) = @_;
 	return unless $vid && $meta;
@@ -137,18 +147,21 @@ sub getMetadataFor {
 
 	my $meta = $cache->get("ytm_meta_$vid");
 
-	if (!$meta) {
+	# unknown song, or one from a list without its length (e.g. Quick picks)
+	if (!$meta || !$meta->{duration}) {
 		my $key = "ytm_fetching_$vid";
 		if (!$cache->get($key)) {
-			$cache->set($key, 1, 30);
+			$cache->set($key, 1, 300);
 			Plugins::YouTubeMusic::Helper->get("/meta/$vid", sub {
 				my $m = shift;
-				return if $m->{error};
+				return if !$m || $m->{error};
+				my $old = $cache->get("ytm_meta_$vid") || {};
+				$m->{$_} = $old->{$_} for grep { $old->{$_} } qw(title artist album image);
 				$class->cacheMeta($vid, $m);
 				Slim::Control::Request::notifyFromArray($client, ['newmetadata']) if $client;
 			});
 		}
-		return { title => 'YouTube Music', icon => $icon, cover => $icon, type => 'YouTube Music' };
+		return { title => 'YouTube Music', icon => $icon, cover => $icon, type => 'YouTube Music' } unless $meta;
 	}
 
 	if (my $song = $client && $client->playingSong) {
@@ -160,8 +173,8 @@ sub getMetadataFor {
 		artist   => $meta->{artist},
 		album    => $meta->{album},
 		duration => $meta->{duration},
-		cover    => $meta->{image} || $icon,
-		icon     => $meta->{image} || $icon,
+		cover    => coverUrl($meta->{image}) || $icon,
+		icon     => coverUrl($meta->{image}) || $icon,
 		type     => 'AAC (YouTube Music)',
 		bitrate  => '128k',
 	};
