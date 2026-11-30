@@ -74,13 +74,14 @@ sub _guardTouchToPlay {
 	};
 }
 
-# Covers as a local, already-resized Lyrion image URL. The plain imageproxy
-# URL only redirects to https://..., which RTI / OMS can't load; the sized
-# one is fetched and served by Lyrion itself (and skins leave it as is).
+# Covers through Lyrion's image proxy, as a path *without* a leading slash:
+# RTI / OMS fetches "get_art" only for such relative paths (with a leading
+# "/" it returns its default antenna picture). Skins add the web root and
+# their own size to it.
 sub _img {
 	my $url = shift || return;
 	return $url unless $url =~ /^https?:/;
-	return '/imageproxy/' . uri_escape_utf8($url) . '/image_300x300_o.png';
+	return 'imageproxy/' . uri_escape_utf8($url) . '/image.jpg';
 }
 
 sub shutdownPlugin {
