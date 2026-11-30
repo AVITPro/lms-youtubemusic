@@ -3,7 +3,7 @@
 	<id>6f0d5d64-2f4e-4c55-9a43-6a1d2b7c9e31</id>
 	<name>PLUGIN_YOUTUBEMUSIC</name>
 	<module>Plugins::YouTubeMusic::Plugin</module>
-	<version>1.0.10</version>
+	<version>1.0.11</version>
 	<description>PLUGIN_YOUTUBEMUSIC_DESC</description>
 	<creator>AVITPro</creator>
 	<icon>plugins/YouTubeMusic/html/images/ytmusic_icon.png</icon>

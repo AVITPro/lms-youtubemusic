@@ -74,7 +74,15 @@ sub _guardTouchToPlay {
 	};
 }
 
-sub _img { Plugins::YouTubeMusic::ProtocolHandler::coverUrl(@_) }
+# List covers. The web pages get the original picture (skins resize it);
+# RTI / OMS and other remote controls get a local PNG of 200x200 through
+# Lyrion's image proxy - relative path, which is what OMS's get_art loads,
+# and PNG, which RTI's item lists show (JPEG rows stay empty there).
+sub _img {
+	my ($url, $web) = @_;
+	return $url if !$url || $web || $url !~ /^https?:/;
+	return 'imageproxy/' . uri_escape_utf8($url) . '/image_200x200_o.png';
+}
 
 sub shutdownPlugin {
 	Plugins::YouTubeMusic::Helper->shutdown;
@@ -104,13 +112,14 @@ sub handleFeed {
 			}] });
 		}
 
-		my @items = map { _item($_) } @{ $res->{items} || [] };
+		my $web   = $args && $args->{isWeb};
+		my @items = map { _item($_, $web) } @{ $res->{items} || [] };
 		$cb->({ items => \@items, title => $res->{title} });
 	}, undef, 60);
 }
 
 sub _item {
-	my $i = shift;
+	my ($i, $web) = @_;
 	my $type = $i->{type} || 'text';
 
 	if ($type eq 'audio') {
@@ -126,7 +135,7 @@ sub _item {
 			line2     => $i->{line2},
 			url       => $url,
 			play      => $url,
-			image     => _img($i->{image}),
+			image     => _img($i->{image}, $web),
 			duration  => $i->{duration},
 			on_select => 'play',
 			playall   => 1,
@@ -148,7 +157,7 @@ sub _item {
 			name        => $i->{name},
 			url         => \&handleFeed,
 			passthrough => [{ path => $i->{path} }],
-			image       => _img($i->{image}) || __PACKAGE__->_pluginDataFor('icon'),
+			image       => _img($i->{image}, $web) || __PACKAGE__->_pluginDataFor('icon'),
 		};
 		if ($type eq 'playlist') {
 			# lets Lyrion (and RTI) store albums/playlists as favorites

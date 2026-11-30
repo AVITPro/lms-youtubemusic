@@ -4,15 +4,15 @@
 		<title lang="EN">YouTube Music for Lyrion (AVITPro)</title>
 	</details>
 	<plugins>
-		<plugin name="YouTubeMusic" version="1.0.10" minTarget="8.0" maxTarget="*">
+		<plugin name="YouTubeMusic" version="1.0.11" minTarget="8.0" maxTarget="*">
 			<title lang="EN">YouTube Music</title>
 			<desc lang="EN">Browse, search and play YouTube Music incl. liked songs, playlists and albums. Linux (ARM 32/64-bit, x86).</desc>
 			<desc lang="SV">Bläddra, sök och spela YouTube Music inkl. gillade låtar, spellistor och album. Linux (ARM 32/64-bit, x86).</desc>
 			<creator>AVITPro</creator>
 			<email>-</email>
 			<category>musicservices</category>
-			<url>https://raw.githubusercontent.com/AVITPro/lms-youtubemusic/main/dist/YouTubeMusic-1.0.10.zip</url>
-			<sha>30bc65807cc734ab889c69bf988473f78c5d7cbb</sha>
+			<url>https://raw.githubusercontent.com/AVITPro/lms-youtubemusic/main/dist/YouTubeMusic-1.0.11.zip</url>
+			<sha>1c1897004035873397b755a8a74eae05e9fc626e</sha>
 			<link>https://github.com/AVITPro/lms-youtubemusic</link>
 		</plugin>
 	</plugins>
