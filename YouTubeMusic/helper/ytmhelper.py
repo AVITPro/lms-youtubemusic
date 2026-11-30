@@ -40,7 +40,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from mp4adts import Converter, Mp4Error   # noqa: E402
 
-VERSION = "1.0.15"
+VERSION = "1.0.16"
 log = logging.getLogger("ytmhelper")
 
 ARGS = None

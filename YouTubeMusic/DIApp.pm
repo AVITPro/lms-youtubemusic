@@ -11,6 +11,7 @@ use strict;
 use base qw(Slim::Plugin::OPMLBased);
 
 use Slim::Formats::XML;
+use Slim::Utils::PluginManager;
 use Slim::Utils::Log;
 use Slim::Utils::Strings qw(cstring);
 
@@ -42,19 +43,18 @@ sub _pluginDataFor {
 	return Plugins::YouTubeMusic::Plugin->_pluginDataFor($key);
 }
 
-# The loaded DI.FM plugin: the OPMLBased plugin with tag 'di'.
+# The loaded DI.FM plugin: the enabled plugin whose menu tag is 'di'
+# (or, failing that, one whose module name looks like DI.FM).
 my $diClass;
 sub diPlugin {
 	return $diClass if $diClass;
-	for my $file (keys %INC) {
-		next unless $file =~ m{^Plugins/(\w+)/Plugin\.pm$};
-		my $pkg = "Plugins::$1::Plugin";
-		next if $pkg eq 'Plugins::YouTubeMusic::Plugin';
-		my $tag = eval { $pkg->can('tag') && $pkg->tag };
-		if (defined $tag && $tag eq 'di') {
-			$diClass = $pkg;
-			last;
-		}
+	my @mods = grep { $_ ne 'Plugins::YouTubeMusic::Plugin' }
+	           eval { Slim::Utils::PluginManager->enabledPlugins };
+	my ($byTag) = grep { my $m = $_; my $t = eval { $m->can('tag') && $m->tag }; defined $t && $t eq 'di' } @mods;
+	my ($byName) = grep { /(?:^|::)(?:DI|DIfm|DIFM|DigitallyImported|DigitallyImportedFM)(?:::|$)/i && $_->can('feed') } @mods;
+	$diClass = $byTag || $byName;
+	if (!$diClass) {
+		$log->warn("DI.FM plugin not found among: " . join(', ', @mods));
 	}
 	return $diClass;
 }
