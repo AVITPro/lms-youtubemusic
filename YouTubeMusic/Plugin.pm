@@ -21,7 +21,7 @@ use Plugins::YouTubeMusic::ProtocolHandler;
 
 my $log = Slim::Utils::Log->addLogCategory({
 	category     => 'plugin.youtubemusic',
-	defaultLevel => 'WARN',
+	defaultLevel => 'INFO',
 	description  => 'PLUGIN_YOUTUBEMUSIC',
 });
 

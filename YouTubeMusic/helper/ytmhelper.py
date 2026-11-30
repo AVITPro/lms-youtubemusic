@@ -39,7 +39,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from mp4adts import Converter, Mp4Error   # noqa: E402
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 log = logging.getLogger("ytmhelper")
 
 ARGS = None
@@ -69,6 +69,42 @@ def node_path():
     if os.path.exists(p):
         return p
     return shutil.which("node") or ""
+
+
+def bundled_qjs():
+    """Static QuickJS-ng shipped with the plugin (for old systems where Node.js 22 cannot run)."""
+    p = os.path.join(HERE, "bin", platform.machine().lower(), "qjs")
+    if os.path.exists(p):
+        try:
+            os.chmod(p, 0o755)
+        except OSError:
+            pass
+        return p
+    return ""
+
+
+def node_works(path):
+    try:
+        v = subprocess.run([path, "--version"], capture_output=True, text=True, timeout=30)
+        if v.returncode == 0 and v.stdout.startswith("v") and int(v.stdout[1:].split(".")[0]) >= 22:
+            return v.stdout.strip()
+    except Exception:
+        pass
+    return ""
+
+
+def js_runtime():
+    """(name, path) for yt-dlp: a working Node.js >= 22, else the bundled QuickJS."""
+    if STATE.get("js"):
+        return STATE["js"]
+    node = node_path()
+    if node and node_works(node):
+        STATE["js"] = ("node", node)
+    elif bundled_qjs():
+        STATE["js"] = ("quickjs", bundled_qjs())
+    else:
+        STATE["js"] = ("", "")
+    return STATE["js"]
 
 
 # --------------------------------------------------------------- bootstrap
@@ -147,16 +183,24 @@ def bootstrap():
             pip_install()
             import importlib
             importlib.invalidate_caches()
-        if not node_path() and not ARGS.no_node:
+        own_node = os.path.join(ARGS.data, "node")
+        if os.path.isdir(own_node) and not node_works(os.path.join(own_node, "bin", "node")):
+            shutil.rmtree(own_node, ignore_errors=True)      # e.g. too old libstdc++ (Debian 10)
+        if not node_path() and not bundled_qjs() and not ARGS.no_node:
             STATE["bootstrap"] = "downloading Node.js"
             try:
-                STATE["node"] = download_node()
+                download_node()
             except Exception as e:      # playback may still work for many videos
                 log.warning("Node.js download failed: %s", e)
                 STATE["bootstrap_error"] = "Node.js: %s" % e
-        elif node_path():
-            v = subprocess.run([node_path(), "--version"], capture_output=True, text=True, timeout=30)
-            STATE["node"] = v.stdout.strip()
+        name, path = js_runtime()
+        if name == "node":
+            STATE["node"] = "Node.js " + node_works(path)
+        elif name == "quickjs":
+            out = subprocess.run([path, "--help"], capture_output=True, text=True, timeout=30).stdout
+            STATE["node"] = (out.splitlines() or ["QuickJS"])[0].strip()
+        else:
+            STATE["node"] = ""
         STATE["bootstrap"] = "ready" if have_libs() else "failed"
     except Exception as e:
         log.exception("bootstrap failed")
@@ -183,6 +227,17 @@ def api():
 def save_auth(raw):
     """Store pasted request headers as a ytmusicapi browser-auth file."""
     from ytmusicapi import setup
+    raw = raw.strip()
+    lines = [l for l in raw.splitlines() if l.strip()]
+    full_headers = len(lines) > 1 and any(l.strip().lower().startswith("cookie:") for l in lines)
+    if not full_headers:
+        # only the cookie (with or without "cookie:") pasted: build the other headers ourselves
+        value = raw.split(":", 1)[1].strip() if raw.lower().startswith("cookie:") else raw
+        value = " ".join(value.split())
+        raw = ("accept: */*\ncontent-type: application/json\ncookie: %s\nx-goog-authuser: 0\n"
+               "x-origin: https://music.youtube.com\norigin: https://music.youtube.com\n"
+               "user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
+               % value)
     if "SAPISID" not in raw and "__Secure-3PAPISID" not in raw:
         return False, "the cookie line lacks SAPISID - copy the headers while signed in to music.youtube.com"
     tmp = auth_file() + ".new"
@@ -415,9 +470,9 @@ def resolve(vid):
         import yt_dlp
         opts = {"format": "140/bestaudio[ext=m4a][acodec^=mp4a]", "quiet": True, "no_warnings": True,
                 "noplaylist": True, "skip_download": True, "cachedir": os.path.join(ARGS.data, "ytdlp-cache")}
-        node = node_path()
-        if node:
-            opts["js_runtimes"] = {"node": {"path": node}}
+        name, path = js_runtime()
+        if name:
+            opts["js_runtimes"] = {name: {"path": path}}
         t0 = time.time()
         with yt_dlp.YoutubeDL(opts) as ydl:
             info = ydl.extract_info("https://music.youtube.com/watch?v=" + vid, download=False)
@@ -583,8 +638,8 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if u.path == "/auth":
                 raw = (f.get("headers") or "").strip()
-                if "cookie" not in raw.lower():
-                    return self._json({"ok": False, "error": "headers must include the cookie line"})
+                if "sapisid" not in raw.lower():
+                    return self._json({"ok": False, "error": "no YouTube login cookie found (SAPISID) - copy the cookie line while signed in"})
                 ok, err = save_auth(raw)
                 return self._json({"ok": ok, "error": err})      # 200 so Lyrion shows the message
             if u.path == "/logout":

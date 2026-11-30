@@ -54,6 +54,10 @@ try:
     secs = len(subprocess.run(["ffmpeg", "-v", "error", "-i", "/tmp/h_seek.aac", "-f", "s16le", "-"], capture_output=True).stdout) / 176400
     check(abs(secs - 10) < 0.3, "seek ss=30 gives 10 s: %.2f s" % secs)
     lo = j("/logout", b"")
+    ok2 = j("/auth", urllib.parse.urlencode({"headers": "cookie: SAPISID=abc/def; __Secure-3PAPISID=abc/def; SID=x"}).encode())
+    stored = json.load(open(os.path.join(data_dir, "browser.json")))
+    check(ok2["ok"] and "SAPISIDHASH" in stored.get("authorization", "") and "x-goog-authuser" in stored, "sign in with only the cookie line")
+    j("/logout", b"")
     check(lo["ok"] and not j("/health")["signed_in"], "logout")
 finally:
     hp.terminate(); rs.terminate()

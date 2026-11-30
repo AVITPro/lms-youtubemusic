@@ -11,7 +11,7 @@
 				[% "PLUGIN_YOUTUBEMUSIC_ACCOUNT" | string %]:
 				<b>[% IF ytm_health.signed_in %][% "PLUGIN_YOUTUBEMUSIC_IS_SIGNED_IN" | string %][% ELSE %][% "PLUGIN_YOUTUBEMUSIC_NOT_SIGNED_IN" | string %][% END %]</b><br/>
 				yt-dlp [% ytm_health.libs.yt_dlp | html %] &middot; ytmusicapi [% ytm_health.libs.ytmusicapi | html %]
-				&middot; Python [% ytm_health.python | html %] &middot; Node.js [% ytm_health.node || '-' | html %]
+				&middot; Python [% ytm_health.python | html %] &middot; JS: [% ytm_health.node || '-' | html %]
 				&middot; [% ytm_health.machine | html %] &middot; [% ytm_health.free_mb | html %] MB free<br/>
 			[% END %]
 			[% IF ytm_health.error %]<span style="color:#b42318">[% ytm_health.error | html %]</span><br/>[% END %]
@@ -19,9 +19,10 @@
 		</div>
 	[% END %]
 
-	[% WRAPPER setting title="PLUGIN_YOUTUBEMUSIC_SIGNIN" desc="PLUGIN_YOUTUBEMUSIC_SIGNIN_DESC" %]
-		<textarea name="ytm_headers" rows="8" cols="80" style="width:95%;font-family:monospace;font-size:11px"
-			placeholder="accept: */*&#10;cookie: ...&#10;x-goog-authuser: 0&#10;..."></textarea><br/>
+	[% WRAPPER setting title="PLUGIN_YOUTUBEMUSIC_SIGNIN" desc="" %]
+		<div style="max-width:720px;margin-bottom:8px;line-height:1.5">[% "PLUGIN_YOUTUBEMUSIC_SIGNIN_STEPS" | string %]</div>
+		<textarea name="ytm_headers" rows="5" cols="80" style="width:95%;font-family:monospace;font-size:11px"
+			placeholder="[% "PLUGIN_YOUTUBEMUSIC_PASTE_HERE" | string | html %]"></textarea><br/>
 		<input name="ytm_signin" type="submit" class="stdclick" value="[% "PLUGIN_YOUTUBEMUSIC_DO_SIGNIN" | string %]">
 		[% IF ytm_health.signed_in %]
 			&nbsp;<input name="ytm_signout" type="submit" class="stdclick" value="[% "SETUP_SIGNOUT" | string %]">

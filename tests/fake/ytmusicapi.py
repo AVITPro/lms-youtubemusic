@@ -18,4 +18,8 @@ class YTMusic:
     def get_library_playlists(self, limit=0): return [{"playlistId": "PL1", "title": "Bil"}]
     def get_song(self, vid): return {"videoDetails": {"title": "T " + vid, "author": "A", "lengthSeconds": "40", "thumbnail": {"thumbnails": []}}}
 def setup(filepath, headers_raw):
-    json.dump({"cookie": "x"}, open(filepath, "w"))
+    h = {}
+    for line in headers_raw.splitlines():
+        if ": " in line:
+            k, v = line.split(": ", 1); h[k.lower()] = v
+    json.dump(h, open(filepath, "w"))

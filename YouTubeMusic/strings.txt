@@ -75,3 +75,9 @@ PLUGIN_YOUTUBEMUSIC_STARTING
 PLUGIN_YOUTUBEMUSIC_ERROR
 	EN	YouTube Music is not responding
 	SV	YouTube Music svarar inte
+
+PLUGIN_YOUTUBEMUSIC_SIGNIN_STEPS
+	EN	<b>SV:</b> 1. Öppna <b>music.youtube.com</b> inloggad i Chrome på en dator. 2. Tryck <b>F12</b> och välj fliken <b>Network</b>, skriv <i>browse</i> i filtret. 3. Klicka på något i YouTube Music och sedan på en rad <i>browse?...</i>. 4. Under <i>Request Headers</i>: kopiera värdet på raden <b>cookie</b> (den långa texten) och klistra in här. Behandla den som ett lösenord.<br/><b>EN:</b> 1. Open <b>music.youtube.com</b> signed in, in Chrome on a computer. 2. Press <b>F12</b>, open <b>Network</b>, filter for <i>browse</i>. 3. Click something in YouTube Music, then a <i>browse?...</i> row. 4. Under <i>Request Headers</i>, copy the value of the <b>cookie</b> line and paste it here. Treat it like a password.
+
+PLUGIN_YOUTUBEMUSIC_PASTE_HERE
+	EN	Paste the cookie value here (or all Request Headers) / Klistra in cookie-värdet här (eller alla Request Headers)

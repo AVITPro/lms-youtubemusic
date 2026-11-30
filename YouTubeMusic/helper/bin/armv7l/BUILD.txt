@@ -1,0 +1,1 @@
+quickjs-ng 19e32e1 0.18.0, static armv7 (arm-linux-gnueabihf-gcc, -march=armv7-a -mfpu=vfpv3-d16), QJS_BUILD_CLI_STATIC=ON
