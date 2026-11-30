@@ -5,6 +5,8 @@ class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_GET(self):
         data = open(FILE, "rb").read()
+        if "deny=1" in self.path or ("need=1" in self.path and self.headers.get("X-Client") != "visionos"):
+            self.send_response(403); self.end_headers(); return
         m = re.match(r"bytes=(\d+)-(\d+)", self.headers.get("Range", ""))
         if not m:
             self.send_response(403); self.end_headers(); return   # googlevideo-like: we insist on ranges

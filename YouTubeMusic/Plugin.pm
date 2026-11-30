@@ -47,10 +47,31 @@ sub initPlugin {
 		weight => 5,
 	);
 
+	_guardTouchToPlay();
+
 	if (main::WEBUI) {
 		require Plugins::YouTubeMusic::Settings;
 		Plugins::YouTubeMusic::Settings->new;
 	}
+}
+
+# Lyrion 8.5 can die inside XMLBrowser::_defeatDestructiveTouchToPlay when a
+# player is "playing" but has no current song yet (e.g. while a stream is
+# starting). The browse request then never answers, and RTI / OMS falls back
+# to odd behaviour (one song, repeated). Make that check safe.
+sub _guardTouchToPlay {
+	require Slim::Control::XMLBrowser;
+	my $orig = Slim::Control::XMLBrowser->can('_defeatDestructiveTouchToPlay') || return;
+	no warnings 'redefine';
+	*Slim::Control::XMLBrowser::_defeatDestructiveTouchToPlay = sub {
+		my @args = @_;
+		my $res = eval { $orig->(@args) };
+		if ($@) {
+			main::INFOLOG && $log->info("touch-to-play check failed, using default: $@");
+			return 0;
+		}
+		return $res;
+	};
 }
 
 sub shutdownPlugin {

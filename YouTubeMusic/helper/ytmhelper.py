@@ -31,6 +31,7 @@ import sys
 import tarfile
 import threading
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -39,7 +40,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from mp4adts import Converter, Mp4Error   # noqa: E402
 
-VERSION = "1.0.5"
+VERSION = "1.0.6"
 log = logging.getLogger("ytmhelper")
 
 ARGS = None
@@ -449,8 +450,11 @@ def meta_for(vid):
 
 
 # ----------------------------------------------------------------- playback
-def resolve(vid):
+def resolve(vid, full=False):
     hit = URLS.get(vid)
+    if full and hit and len(hit) > 4 and hit[4] == "fast":
+        URLS.pop(vid, None)
+        hit = None
     if hit and time.time() - hit[0] < 3 * 3600:
         return hit[1], hit[2]
     with LOCK:
@@ -467,28 +471,52 @@ def resolve(vid):
             return hit[1], hit[2]
         raise RuntimeError("resolve failed")
     try:
-        import yt_dlp
-        opts = {"format": "140/bestaudio[ext=m4a][acodec^=mp4a]", "quiet": True, "no_warnings": True,
-                "noplaylist": True, "skip_download": True, "cachedir": os.path.join(ARGS.data, "ytdlp-cache")}
-        name, path = js_runtime()
-        if name:
-            opts["js_runtimes"] = {name: {"path": path}}
         t0 = time.time()
-        with yt_dlp.YoutubeDL(opts) as ydl:
-            info = ydl.extract_info("https://music.youtube.com/watch?v=" + vid, download=False)
-        url = info.get("url") or (info.get("requested_formats") or [{}])[0].get("url")
-        if not url:
-            raise RuntimeError("no audio url")
-        size = info.get("filesize") or 0
-        URLS[vid] = (time.time(), url, size)
+        try:
+            # fast path: clients that need no JavaScript (a few seconds on a Pi)
+            if full:
+                raise RuntimeError("full player requested")
+            url, size, headers = _extract(vid, fast=True)
+            how = "fast"
+        except Exception as e:
+            log.info("fast resolve of %s failed (%s) - using full player", vid, e)
+            url, size, headers = _extract(vid, fast=False)
+            how = "full"
+        URLS[vid] = (time.time(), url, size, headers, how)
         if len(URLS) > 3000:
             URLS.clear()
-        log.info("resolved %s in %.1fs", vid, time.time() - t0)
+        log.info("resolved %s in %.1fs (%s)", vid, time.time() - t0, how)
         return url, size
     finally:
         ev.set()
         with LOCK:
             INFLIGHT.pop(vid, None)
+
+
+def _extract(vid, fast):
+    import yt_dlp
+    opts = {"format": "140/bestaudio[ext=m4a][acodec^=mp4a]", "quiet": True, "no_warnings": True,
+            "noplaylist": True, "skip_download": True, "cachedir": os.path.join(ARGS.data, "ytdlp-cache")}
+    if fast:
+        opts["extractor_args"] = {"youtube": {"player_client": ["visionos"]}}
+    else:
+        name, path = js_runtime()
+        if name:
+            opts["js_runtimes"] = {name: {"path": path}}
+    with yt_dlp.YoutubeDL(opts) as ydl:
+        info = ydl.extract_info("https://music.youtube.com/watch?v=" + vid, download=False)
+    fmt = info if info.get("url") else (info.get("requested_formats") or [{}])[0]
+    url = fmt.get("url")
+    if not url:
+        raise RuntimeError("no audio url")
+    if fmt.get("protocol") not in (None, "https", "http"):
+        raise RuntimeError("unsupported protocol %s" % fmt.get("protocol"))
+    return url, fmt.get("filesize") or info.get("filesize") or 0, dict(fmt.get("http_headers") or info.get("http_headers") or {})
+
+
+def headers_for(vid):
+    hit = URLS.get(vid)
+    return (hit[3] if hit and len(hit) > 3 else None) or {}
 
 
 def prefetch(ids):
@@ -504,21 +532,34 @@ def _safe_resolve(vid):
         log.warning("prefetch %s: %s", vid, e)
 
 
-def http_range(url, start, end):
-    req = urllib.request.Request(url, headers={
-        "Range": "bytes=%d-%d" % (start, end),
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
-        "Origin": "https://music.youtube.com", "Referer": "https://music.youtube.com/"})
-    return urllib.request.urlopen(req, timeout=30)
+def http_range(url, start, end, headers=None):
+    h = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+         "Origin": "https://music.youtube.com", "Referer": "https://music.youtube.com/"}
+    for k, v in (headers or {}).items():
+        if k.lower() not in ("range", "accept-encoding"):
+            h[k] = v
+    h["Range"] = "bytes=%d-%d" % (start, end)
+    return urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=30)
 
 
 def stream(vid, ss, write):
     """Write ADTS AAC for vid (starting at ss seconds) via write(bytes)."""
     url, size = resolve(vid)
+    hdrs = headers_for(vid)
     conv = Converter(skip_seconds=ss)
     first = 256 * 1024
     # header + first fragments
-    with http_range(url, 0, first - 1) as r:
+    try:
+        r = http_range(url, 0, first - 1, hdrs)
+    except urllib.error.HTTPError as e:
+        hit = URLS.get(vid)
+        if e.code != 403 or not hit or len(hit) < 5 or hit[4] != "fast":
+            raise
+        log.info("fast url for %s refused (403) - using full player", vid)
+        url, size = resolve(vid, full=True)
+        hdrs = headers_for(vid)
+        r = http_range(url, 0, first - 1, hdrs)
+    with r:
         cr = r.headers.get("Content-Range", "")
         if "/" in cr and cr.split("/")[1].isdigit():
             size = int(cr.split("/")[1])
@@ -540,7 +581,7 @@ def stream(vid, ss, write):
             end = min(end, size - 1)
         for attempt in range(3):
             try:
-                with http_range(url, pos, end) as r:
+                with http_range(url, pos, end, hdrs) as r:
                     data = r.read()
                 break
             except Exception as e:
@@ -598,6 +639,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"tracks": [dict(META.get(i["vid"], {}), vid=i["vid"]) for i in items if i.get("vid")]})
             if u.path.startswith("/meta/"):
                 return self._json(meta_for(u.path[6:]))
+            if u.path.startswith("/resolve/"):
+                t0 = time.time()
+                try:
+                    resolve(u.path[9:])
+                    return self._json({"ok": 1, "secs": round(time.time() - t0, 1)})
+                except Exception as e:
+                    return self._json({"ok": 0, "error": str(e)})
             if u.path == "/prefetch":
                 prefetch([x for x in q.get("ids", "").split(",") if x])
                 return self._json({"ok": True})

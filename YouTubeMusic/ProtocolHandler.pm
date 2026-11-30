@@ -80,8 +80,20 @@ sub getNextTrack {
 	}
 	$song->bitrate(128_000);
 
-	_prefetchNext($song);
-	$successCb->();
+	# Find the audio URL first, so Lyrion doesn't sit on an open stream
+	# (and time out) while YouTube is being asked.
+	Plugins::YouTubeMusic::Helper->get("/resolve/$vid", sub {
+		my $res = shift || {};
+		if ($res->{ok}) {
+			main::INFOLOG && $log->info("ready $vid in $res->{secs}s");
+			_prefetchNext($song);
+			$successCb->();
+		}
+		else {
+			$log->warn("Can't play $vid: " . ($res->{error} || 'unknown error'));
+			$errorCb->($res->{error} || 'YouTube Music: song not available');
+		}
+	}, undef, 120);
 }
 
 # Resolve the next two songs in the background so the change is quick.

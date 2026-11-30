@@ -49,6 +49,10 @@ try:
     open("/tmp/h_full.aac", "wb").write(audio)
     secs = len(subprocess.run(["ffmpeg", "-v", "error", "-i", "/tmp/h_full.aac", "-f", "s16le", "-"], capture_output=True).stdout) / 176400
     check(abs(secs - 40) < 0.3, "streamed whole track as AAC: %.2f s in %.2f s" % (secs, dt))
+    r = j("/resolve/vfail"); check(r["ok"], "fast client fails -> full player used: %r" % r)
+    for v in ("vfail", "v403"):
+        a = get("/stream/%s.aac" % v)
+        check(len(a) > 100000, "stream %s works (fallback / 403 retry): %d bytes" % (v, len(a)))
     audio = get("/stream/v1.aac?ss=30")
     open("/tmp/h_seek.aac", "wb").write(audio)
     secs = len(subprocess.run(["ffmpeg", "-v", "error", "-i", "/tmp/h_seek.aac", "-f", "s16le", "-"], capture_output=True).stdout) / 176400
