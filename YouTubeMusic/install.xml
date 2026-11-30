@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<extension>
+	<id>6f0d5d64-2f4e-4c55-9a43-6a1d2b7c9e31</id>
+	<name>PLUGIN_YOUTUBEMUSIC</name>
+	<module>Plugins::YouTubeMusic::Plugin</module>
+	<version>1.0.0</version>
+	<description>PLUGIN_YOUTUBEMUSIC_DESC</description>
+	<creator>AVITPro</creator>
+	<icon>plugins/YouTubeMusic/html/images/icon.png</icon>
+	<optionsURL>plugins/YouTubeMusic/settings/basic.html</optionsURL>
+	<type>2</type>
+	<category>musicservices</category>
+	<defaultState>enabled</defaultState>
+	<targetApplication>
+		<id>Logitech Media Server</id>
+		<minVersion>8.0</minVersion>
+		<maxVersion>*</maxVersion>
+	</targetApplication>
+	<targetPlatform>Linux</targetPlatform>
+</extension>

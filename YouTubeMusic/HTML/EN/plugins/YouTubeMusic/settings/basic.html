@@ -1,0 +1,40 @@
+[% PROCESS settings/header.html %]
+
+	[% IF ytm_message %]
+		<div class="prefDesc" style="padding:8px;background:#e7f6ec;border:1px solid #b7e1c4;margin-bottom:12px">[% ytm_message | string %]</div>
+	[% END %]
+
+	[% WRAPPER setting title="PLUGIN_YOUTUBEMUSIC_STATUS" desc="" %]
+		<div>
+			[% "PLUGIN_YOUTUBEMUSIC_STATE" | string %]: <b>[% ytm_status | html %]</b><br/>
+			[% IF ytm_health.ok %]
+				[% "PLUGIN_YOUTUBEMUSIC_ACCOUNT" | string %]:
+				<b>[% IF ytm_health.signed_in %][% "PLUGIN_YOUTUBEMUSIC_IS_SIGNED_IN" | string %][% ELSE %][% "PLUGIN_YOUTUBEMUSIC_NOT_SIGNED_IN" | string %][% END %]</b><br/>
+				yt-dlp [% ytm_health.libs.yt_dlp | html %] &middot; ytmusicapi [% ytm_health.libs.ytmusicapi | html %]
+				&middot; Python [% ytm_health.python | html %] &middot; Node.js [% ytm_health.node || '-' | html %]
+				&middot; [% ytm_health.machine | html %] &middot; [% ytm_health.free_mb | html %] MB free<br/>
+			[% END %]
+			[% IF ytm_health.error %]<span style="color:#b42318">[% ytm_health.error | html %]</span><br/>[% END %]
+			<span class="prefDesc">Log: [% ytm_log | html %]</span>
+		</div>
+	[% END %]
+
+	[% WRAPPER setting title="PLUGIN_YOUTUBEMUSIC_SIGNIN" desc="PLUGIN_YOUTUBEMUSIC_SIGNIN_DESC" %]
+		<textarea name="ytm_headers" rows="8" cols="80" style="width:95%;font-family:monospace;font-size:11px"
+			placeholder="accept: */*&#10;cookie: ...&#10;x-goog-authuser: 0&#10;..."></textarea><br/>
+		<input name="ytm_signin" type="submit" class="stdclick" value="[% "PLUGIN_YOUTUBEMUSIC_DO_SIGNIN" | string %]">
+		[% IF ytm_health.signed_in %]
+			&nbsp;<input name="ytm_signout" type="submit" class="stdclick" value="[% "SETUP_SIGNOUT" | string %]">
+		[% END %]
+	[% END %]
+
+	[% WRAPPER setting title="PLUGIN_YOUTUBEMUSIC_MAINT" desc="PLUGIN_YOUTUBEMUSIC_MAINT_DESC" %]
+		<input name="ytm_update" type="submit" class="stdclick" value="[% "PLUGIN_YOUTUBEMUSIC_DO_UPDATE" | string %]">
+		&nbsp;<input name="ytm_restart" type="submit" class="stdclick" value="[% "PLUGIN_YOUTUBEMUSIC_DO_RESTART" | string %]">
+	[% END %]
+
+	[% WRAPPER setting title="PLUGIN_YOUTUBEMUSIC_PORT" desc="PLUGIN_YOUTUBEMUSIC_PORT_DESC" %]
+		<input type="text" class="stdedit" name="pref_port" value="[% prefs.pref_port | html %]" size="6">
+	[% END %]
+
+[% PROCESS settings/footer.html %]

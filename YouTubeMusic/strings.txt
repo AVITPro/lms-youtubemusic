@@ -1,0 +1,77 @@
+PLUGIN_YOUTUBEMUSIC
+	EN	YouTube Music
+
+PLUGIN_YOUTUBEMUSIC_DESC
+	EN	Browse, search and play YouTube Music, including your liked songs, playlists and albums.
+	SV	Bläddra, sök och spela YouTube Music, inklusive gillade låtar, spellistor och album.
+
+PLUGIN_YOUTUBEMUSIC_STATUS
+	EN	Status
+
+PLUGIN_YOUTUBEMUSIC_STATE
+	EN	Helper
+	SV	Hjälptjänst
+
+PLUGIN_YOUTUBEMUSIC_ACCOUNT
+	EN	Account
+	SV	Konto
+
+PLUGIN_YOUTUBEMUSIC_IS_SIGNED_IN
+	EN	signed in
+	SV	inloggad
+
+PLUGIN_YOUTUBEMUSIC_NOT_SIGNED_IN
+	EN	not signed in
+	SV	inte inloggad
+
+PLUGIN_YOUTUBEMUSIC_SIGNIN
+	EN	Sign in
+	SV	Logga in
+
+PLUGIN_YOUTUBEMUSIC_SIGNIN_DESC
+	EN	Open music.youtube.com signed in, in Chrome or Firefox on a computer. Press F12, open the Network tab, type "browse" in the filter and click a POST request. Copy all Request Headers (they must include the cookie line) and paste them here. Search works without signing in; liked songs, playlists and albums need it.
+	SV	Öppna music.youtube.com inloggad i Chrome eller Firefox på en dator. Tryck F12, välj fliken Network, skriv "browse" i filtret och klicka på en POST-förfrågan. Kopiera alla Request Headers (raden cookie måste finnas med) och klistra in här. Sökning fungerar utan inloggning; gillade låtar, spellistor och album kräver den.
+
+PLUGIN_YOUTUBEMUSIC_DO_SIGNIN
+	EN	Sign in
+	SV	Logga in
+
+PLUGIN_YOUTUBEMUSIC_SIGNED_IN
+	EN	Signed in to YouTube Music.
+	SV	Inloggad på YouTube Music.
+
+PLUGIN_YOUTUBEMUSIC_MAINT
+	EN	Maintenance
+	SV	Underhåll
+
+PLUGIN_YOUTUBEMUSIC_MAINT_DESC
+	EN	YouTube changes things now and then. If songs stop playing, click Update: the newest yt-dlp and ytmusicapi are installed and the helper restarts (takes a minute or two).
+	SV	YouTube ändrar saker ibland. Om låtar slutar spela, klicka Uppdatera: senaste yt-dlp och ytmusicapi installeras och hjälptjänsten startas om (tar någon minut).
+
+PLUGIN_YOUTUBEMUSIC_DO_UPDATE
+	EN	Update YouTube components
+	SV	Uppdatera YouTube-komponenter
+
+PLUGIN_YOUTUBEMUSIC_DO_RESTART
+	EN	Restart helper
+	SV	Starta om hjälptjänsten
+
+PLUGIN_YOUTUBEMUSIC_UPDATING
+	EN	Updating - check the status again in a minute or two.
+	SV	Uppdaterar - kontrollera status igen om en eller två minuter.
+
+PLUGIN_YOUTUBEMUSIC_PORT
+	EN	Helper port
+	SV	Port för hjälptjänsten
+
+PLUGIN_YOUTUBEMUSIC_PORT_DESC
+	EN	Local port used between Lyrion and the helper (127.0.0.1 only). Change only if 9723 is taken; restart Lyrion afterwards.
+	SV	Lokal port mellan Lyrion och hjälptjänsten (bara 127.0.0.1). Ändra bara om 9723 är upptagen och starta sedan om Lyrion.
+
+PLUGIN_YOUTUBEMUSIC_STARTING
+	EN	YouTube Music is being installed - please try again in a few minutes
+	SV	YouTube Music installeras - försök igen om några minuter
+
+PLUGIN_YOUTUBEMUSIC_ERROR
+	EN	YouTube Music is not responding
+	SV	YouTube Music svarar inte

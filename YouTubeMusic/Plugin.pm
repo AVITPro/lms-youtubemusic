@@ -1,0 +1,140 @@
+package Plugins::YouTubeMusic::Plugin;
+
+# YouTube Music for Lyrion / Logitech Media Server 8.x - works on 32-bit ARM
+# (e.g. RTI MS-3 / Fusion Research streamers), 64-bit ARM and x86 Linux.
+#
+# Menu: Search, Liked songs, your playlists/albums/artists, history and
+# recommendations. Sign-in on the plugin's settings page.
+
+use strict;
+use base qw(Slim::Plugin::OPMLBased);
+
+use File::Spec::Functions qw(catfile);
+use URI::Escape qw(uri_escape_utf8);
+
+use Slim::Utils::Log;
+use Slim::Utils::Prefs;
+use Slim::Utils::Strings qw(string cstring);
+
+use Plugins::YouTubeMusic::Helper;
+use Plugins::YouTubeMusic::ProtocolHandler;
+
+my $log = Slim::Utils::Log->addLogCategory({
+	category     => 'plugin.youtubemusic',
+	defaultLevel => 'WARN',
+	description  => 'PLUGIN_YOUTUBEMUSIC',
+});
+
+my $prefs = preferences('plugin.youtubemusic');
+$prefs->init({ port => 9723 });
+
+my $pluginDir;
+
+sub initPlugin {
+	my $class = shift;
+
+	$pluginDir = $class->_pluginDataFor('basedir');
+
+	Plugins::YouTubeMusic::Helper->init($pluginDir);
+
+	$class->SUPER::initPlugin(
+		feed   => \&handleFeed,
+		tag    => 'ytmusic',
+		menu   => 'apps',
+		is_app => 1,
+		weight => 5,
+	);
+
+	if (main::WEBUI) {
+		require Plugins::YouTubeMusic::Settings;
+		Plugins::YouTubeMusic::Settings->new;
+	}
+}
+
+sub shutdownPlugin {
+	Plugins::YouTubeMusic::Helper->shutdown;
+}
+
+sub getDisplayName { 'PLUGIN_YOUTUBEMUSIC' }
+
+sub handleFeed {
+	my ($client, $cb, $args, $pt) = @_;
+
+	my $path   = ($pt && $pt->{path}) // '';
+	my $search = $args->{search} // '';
+
+	my $url = '/browse?path=' . uri_escape_utf8($path);
+	$url .= '&search=' . uri_escape_utf8($search) if length $search;
+
+	Plugins::YouTubeMusic::Helper->get($url, sub {
+		my $res = shift;
+
+		if ($res->{error}) {
+			my $status = Plugins::YouTubeMusic::Helper->status;
+			return $cb->({ items => [{
+				type => 'text',
+				name => $status eq 'running'
+					? cstring($client, 'PLUGIN_YOUTUBEMUSIC_ERROR') . " ($res->{error})"
+					: cstring($client, 'PLUGIN_YOUTUBEMUSIC_STARTING') . " ($status)",
+			}] });
+		}
+
+		my @items = map { _item($_) } @{ $res->{items} || [] };
+		$cb->({ items => \@items, title => $res->{title} });
+	}, undef, 60);
+}
+
+sub _item {
+	my $i = shift;
+	my $type = $i->{type} || 'text';
+
+	if ($type eq 'audio') {
+		my $url = 'ytmusic://' . $i->{vid};
+		Plugins::YouTubeMusic::ProtocolHandler->cacheMeta($i->{vid}, {
+			title => $i->{title}, artist => $i->{artist}, album => $i->{album},
+			image => $i->{image}, duration => $i->{duration},
+		});
+		return {
+			type      => 'audio',
+			name      => $i->{name},
+			line1     => $i->{name},
+			line2     => $i->{line2},
+			url       => $url,
+			play      => $url,
+			image     => $i->{image},
+			duration  => $i->{duration},
+			on_select => 'play',
+			playall   => 1,
+		};
+	}
+
+	if ($type eq 'search') {
+		return {
+			type        => 'search',
+			name        => $i->{name},
+			url         => \&handleFeed,
+			passthrough => [{ path => $i->{path} }],
+		};
+	}
+
+	if ($type eq 'playlist' || $type eq 'link') {
+		my $item = {
+			type        => $type eq 'playlist' ? 'playlist' : 'link',
+			name        => $i->{name},
+			url         => \&handleFeed,
+			passthrough => [{ path => $i->{path} }],
+			image       => $i->{image} || __PACKAGE__->_pluginDataFor('icon'),
+		};
+		if ($type eq 'playlist') {
+			# lets Lyrion (and RTI) store albums/playlists as favorites
+			$item->{favorites_url}   = 'ytmusic://list/' . uri_escape_utf8($i->{path});
+			$item->{favorites_type}  = 'audio';
+			$item->{favorites_title} = $i->{name};
+		}
+		return $item;
+	}
+
+	return { type => 'text', name => $i->{name} };
+}
+
+1;
