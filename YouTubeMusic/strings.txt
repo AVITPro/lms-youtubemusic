@@ -131,3 +131,19 @@ PLUGIN_YOUTUBEMUSIC_ALLCOVERS_DESC
 PLUGIN_YOUTUBEMUSIC_ALLCOVERS_LABEL
 	EN	On (recommended for RTI)
 	SV	På (rekommenderas för RTI)
+
+PLUGIN_YOUTUBEMUSIC_DIFM_APP
+	EN	DI.FM
+	SV	DI.FM
+
+PLUGIN_YOUTUBEMUSIC_DIFM_DESC
+	EN	Also show the DI.FM plugin under My Apps, so RTI / OMS can put it on its Home page (path /service/difmapp). Same DI.FM menu, login and channels. Restart Lyrion after changing.
+	SV	Visa även DI.FM-pluginet under Mina appar, så att RTI / OMS kan lägga det på sin Home-sida (sökväg /service/difmapp). Samma DI.FM-meny, inloggning och kanaler. Starta om Lyrion efter ändring.
+
+PLUGIN_YOUTUBEMUSIC_DIFM_LABEL
+	EN	Show DI.FM as an app
+	SV	Visa DI.FM som app
+
+PLUGIN_YOUTUBEMUSIC_DIFM_MISSING
+	EN	The DI.FM plugin is not installed or not enabled.
+	SV	DI.FM-pluginet är inte installerat eller inte aktiverat.

@@ -28,7 +28,7 @@ my $log = Slim::Utils::Log->addLogCategory({
 });
 
 my $prefs = preferences('plugin.youtubemusic');
-$prefs->init({ port => 9723, menu => 'radios', npsize => 300, listsize => 212, allcovers => 1 });
+$prefs->init({ port => 9723, menu => 'radios', npsize => 300, listsize => 212, allcovers => 1, difmapp => 1 });
 
 my $pluginDir;
 
@@ -51,6 +51,11 @@ sub initPlugin {
 
 	_guardTouchToPlay();
 	_rtiCoversForAll() if $prefs->get('allcovers');
+
+	if ($prefs->get('difmapp')) {
+		require Plugins::YouTubeMusic::DIApp;
+		Plugins::YouTubeMusic::DIApp->init;
+	}
 
 	# covers for RTI / OMS (see ProtocolHandler::coverUrl)
 	Slim::Web::Pages->addRawFunction($_, \&Plugins::YouTubeMusic::ProtocolHandler::coverHandler) for ('/ytmcover', 'ytmcover');
