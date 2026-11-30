@@ -150,7 +150,9 @@ sub _radioIcon {
 	my ($httpClient, $response) = @_;
 	$radioIcon //= do {
 		my $file = catfile($pluginDir, 'HTML', 'EN', 'plugins', 'YouTubeMusic', 'html', 'images', 'radio_icon.png');
-		open(my $fh, '<:raw', $file) ? do { local $/; <$fh> } : '';
+		my $data = '';
+		if (open(my $fh, '<:raw', $file)) { local $/; $data = <$fh>; close $fh; }
+		$data;
 	};
 	return unless $httpClient->connected;
 	$response->code(length $radioIcon ? 200 : 404);
