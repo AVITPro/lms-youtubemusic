@@ -1,5 +1,8 @@
 [% PROCESS settings/header.html %]
 
+	[% IF ytm_error %]
+		<div style="padding:8px;background:#fdecea;border:1px solid #f5c2c0;margin-bottom:12px"><b>[% "PLUGIN_YOUTUBEMUSIC_SIGNIN_FAILED" | string %]</b> [% ytm_error | html %]</div>
+	[% END %]
 	[% IF ytm_message %]
 		<div class="prefDesc" style="padding:8px;background:#e7f6ec;border:1px solid #b7e1c4;margin-bottom:12px">[% ytm_message | string %]</div>
 	[% END %]
@@ -16,6 +19,8 @@
 			[% END %]
 			[% IF ytm_health.error %]<span style="color:#b42318">[% ytm_health.error | html %]</span><br/>[% END %]
 			<span class="prefDesc">Log: [% ytm_log | html %]</span>
+			[% IF ytm_logtail %]<details><summary style="cursor:pointer">[% "PLUGIN_YOUTUBEMUSIC_SHOWLOG" | string %]</summary>
+				<pre style="font-size:10px;max-height:300px;overflow:auto;background:#f6f6f6;padding:6px;white-space:pre-wrap">[% ytm_logtail | html %]</pre></details>[% END %]
 		</div>
 	[% END %]
 

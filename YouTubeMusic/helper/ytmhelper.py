@@ -39,7 +39,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from mp4adts import Converter, Mp4Error   # noqa: E402
 
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 log = logging.getLogger("ytmhelper")
 
 ARGS = None
@@ -640,7 +640,16 @@ class Handler(BaseHTTPRequestHandler):
                 raw = (f.get("headers") or "").strip()
                 if "sapisid" not in raw.lower():
                     return self._json({"ok": False, "error": "no YouTube login cookie found (SAPISID) - copy the cookie line while signed in"})
-                ok, err = save_auth(raw)
+                log.info("sign-in requested (%d chars, %d lines)", len(raw), len(raw.splitlines()))
+                try:
+                    ok, err = save_auth(raw)
+                except Exception as e:
+                    log.exception("sign-in failed")
+                    ok, err = False, str(e)
+                if not ok:
+                    log.warning("sign-in rejected: %s", err)
+                else:
+                    log.info("signed in")
                 return self._json({"ok": ok, "error": err})      # 200 so Lyrion shows the message
             if u.path == "/logout":
                 if os.path.exists(auth_file()):

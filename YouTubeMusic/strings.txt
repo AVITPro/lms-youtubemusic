@@ -37,7 +37,7 @@ PLUGIN_YOUTUBEMUSIC_DO_SIGNIN
 	SV	Logga in
 
 PLUGIN_YOUTUBEMUSIC_SIGNED_IN
-	EN	Signed in to YouTube Music.
+	EN	Signed in to YouTube Music. / Inloggad på YouTube Music.
 	SV	Inloggad på YouTube Music.
 
 PLUGIN_YOUTUBEMUSIC_MAINT
@@ -81,3 +81,9 @@ PLUGIN_YOUTUBEMUSIC_SIGNIN_STEPS
 
 PLUGIN_YOUTUBEMUSIC_PASTE_HERE
 	EN	Paste the cookie value here (or all Request Headers) / Klistra in cookie-värdet här (eller alla Request Headers)
+
+PLUGIN_YOUTUBEMUSIC_SIGNIN_FAILED
+	EN	Sign-in failed / Inloggningen misslyckades:
+
+PLUGIN_YOUTUBEMUSIC_SHOWLOG
+	EN	Show helper log / Visa logg

@@ -25,15 +25,24 @@ sub handler {
 				? Plugins::YouTubeMusic::Helper->status
 				: ($h->{bootstrap} || Plugins::YouTubeMusic::Helper->status);
 			$params->{ytm_log} = Plugins::YouTubeMusic::Helper::logFile();
+			$params->{ytm_logtail} = _tail($params->{ytm_log}, 25);
 			$callback->($client, $params, $class->SUPER::handler($client, $params), @args);
 		}, undef, 10);
 	};
 
-	if ($params->{ytm_signin} && $params->{ytm_headers}) {
+	# Sign in whenever something was pasted - Lyrion's settings form does not
+	# always tell us which button was pressed.
+	if (($params->{ytm_headers} // '') =~ /\S/) {
+		main::INFOLOG && $log->info('Signing in to YouTube Music (' . length($params->{ytm_headers}) . ' chars pasted)');
 		Plugins::YouTubeMusic::Helper->post('/auth', { headers => $params->{ytm_headers} }, sub {
 			my $r = shift;
-			$params->{ytm_message} = $r->{ok} ? 'PLUGIN_YOUTUBEMUSIC_SIGNED_IN' : undef;
-			$params->{warning} = $r->{ok} ? '' : 'YouTube Music: ' . ($r->{error} || 'error');
+			if ($r->{ok}) {
+				$params->{ytm_message} = 'PLUGIN_YOUTUBEMUSIC_SIGNED_IN';
+			}
+			else {
+				$params->{ytm_error} = $r->{error} || 'unknown error';
+				$log->warn("YouTube Music sign-in failed: $params->{ytm_error}");
+			}
 			$render->();
 		});
 		return;
@@ -55,6 +64,15 @@ sub handler {
 
 	$render->();
 	return;
+}
+
+sub _tail {
+	my ($file, $n) = @_;
+	open(my $fh, '<', $file) or return '';
+	my @lines = <$fh>;
+	close $fh;
+	@lines = @lines[-$n .. -1] if @lines > $n;
+	return join('', @lines);
 }
 
 1;
