@@ -26,7 +26,7 @@ my $log = Slim::Utils::Log->addLogCategory({
 });
 
 my $prefs = preferences('plugin.youtubemusic');
-$prefs->init({ port => 9723 });
+$prefs->init({ port => 9723, menu => 'radios' });
 
 my $pluginDir;
 
@@ -40,8 +40,10 @@ sub initPlugin {
 	$class->SUPER::initPlugin(
 		feed   => \&handleFeed,
 		tag    => 'ytmusic',
-		menu   => 'apps',
-		is_app => 1,
+		# 'radios' = under Internet Radio (where RTI / OMS finds it, like DI.FM)
+		# 'apps'   = under My Apps
+		menu   => ($prefs->get('menu') eq 'apps' ? 'apps' : 'radios'),
+		is_app => ($prefs->get('menu') eq 'apps' ? 1 : 0),
 		weight => 5,
 	);
 

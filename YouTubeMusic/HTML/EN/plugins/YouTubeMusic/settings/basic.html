@@ -39,6 +39,13 @@
 		&nbsp;<input name="ytm_restart" type="submit" class="stdclick" value="[% "PLUGIN_YOUTUBEMUSIC_DO_RESTART" | string %]">
 	[% END %]
 
+	[% WRAPPER setting title="PLUGIN_YOUTUBEMUSIC_MENU" desc="PLUGIN_YOUTUBEMUSIC_MENU_DESC" %]
+		<select class="stdedit" name="pref_menu">
+			<option value="radios" [% IF prefs.pref_menu != 'apps' %]selected[% END %]>[% "PLUGIN_YOUTUBEMUSIC_MENU_RADIOS" | string %]</option>
+			<option value="apps" [% IF prefs.pref_menu == 'apps' %]selected[% END %]>[% "PLUGIN_YOUTUBEMUSIC_MENU_APPS" | string %]</option>
+		</select>
+	[% END %]
+
 	[% WRAPPER setting title="PLUGIN_YOUTUBEMUSIC_PORT" desc="PLUGIN_YOUTUBEMUSIC_PORT_DESC" %]
 		<input type="text" class="stdedit" name="pref_port" value="[% prefs.pref_port | html %]" size="6">
 	[% END %]

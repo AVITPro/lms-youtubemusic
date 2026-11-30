@@ -87,3 +87,19 @@ PLUGIN_YOUTUBEMUSIC_SIGNIN_FAILED
 
 PLUGIN_YOUTUBEMUSIC_SHOWLOG
 	EN	Show helper log / Visa logg
+
+PLUGIN_YOUTUBEMUSIC_MENU
+	EN	Show in menu
+	SV	Visa i menyn
+
+PLUGIN_YOUTUBEMUSIC_MENU_DESC
+	EN	Internet Radio makes YouTube Music visible in RTI / Fusion Research (OMS) controllers, next to DI.FM. Restart LMS after changing.
+	SV	Internetradio gör att YouTube Music syns i RTI / Fusion Research (OMS), bredvid DI.FM. Starta om LMS efter ändring.
+
+PLUGIN_YOUTUBEMUSIC_MENU_RADIOS
+	EN	Internet Radio (recommended for RTI)
+	SV	Internetradio (rekommenderas för RTI)
+
+PLUGIN_YOUTUBEMUSIC_MENU_APPS
+	EN	My Apps
+	SV	Mina appar
