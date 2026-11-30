@@ -147,3 +147,23 @@ PLUGIN_YOUTUBEMUSIC_DIFM_LABEL
 PLUGIN_YOUTUBEMUSIC_DIFM_MISSING
 	EN	The DI.FM plugin is not installed or not enabled.
 	SV	DI.FM-pluginet är inte installerat eller inte aktiverat.
+
+PLUGIN_YOUTUBEMUSIC_FAV_APP
+	EN	Favorites
+	SV	Favoriter
+
+PLUGIN_YOUTUBEMUSIC_FAV_MISSING
+	EN	Favorites are not available.
+	SV	Favoriter är inte tillgängliga.
+
+PLUGIN_YOUTUBEMUSIC_HOMEICONS
+	EN	Icons for RTI Home
+	SV	Ikoner för RTI Home
+
+PLUGIN_YOUTUBEMUSIC_HOMEICONS_DESC
+	EN	Adds Favorites as an app with a heart icon (put /service/favapp on RTI's Home page instead of the built-in Favorites), and gives Internet Radio a globe icon. Restart Lyrion after changing.
+	SV	Lägger till Favoriter som app med hjärtikon (lägg /service/favapp på RTI:s Home-sida i stället för de inbyggda Favoriter), och ger Internetradio en jordglobsikon. Starta om Lyrion efter ändring.
+
+PLUGIN_YOUTUBEMUSIC_HOMEICONS_LABEL
+	EN	On
+	SV	På

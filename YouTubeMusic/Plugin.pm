@@ -28,7 +28,7 @@ my $log = Slim::Utils::Log->addLogCategory({
 });
 
 my $prefs = preferences('plugin.youtubemusic');
-$prefs->init({ port => 9723, menu => 'radios', npsize => 300, listsize => 212, allcovers => 1, difmapp => 1 });
+$prefs->init({ port => 9723, menu => 'radios', npsize => 300, listsize => 212, allcovers => 1, difmapp => 1, homeicons => 1 });
 
 my $pluginDir;
 
@@ -51,6 +51,15 @@ sub initPlugin {
 
 	_guardTouchToPlay();
 	_rtiCoversForAll() if $prefs->get('allcovers');
+
+	if ($prefs->get('homeicons')) {
+		# Favorites as an app with a heart icon (for RTI's Home page) ...
+		require Plugins::YouTubeMusic::FavApp;
+		Plugins::YouTubeMusic::FavApp->init;
+		# ... and a proper icon for "Internet Radio": OMS/RTI shows Lyrion's
+		# html/images/radio.png for it, so serve our picture under that name.
+		Slim::Web::Pages->addRawFunction($_, \&_radioIcon) for ('/html/images/radio.png', 'html/images/radio.png');
+	}
 
 	if ($prefs->get('difmapp')) {
 		require Plugins::YouTubeMusic::DIApp;
@@ -134,6 +143,24 @@ sub _rtiCoversForAll {
 		};
 	}
 	main::INFOLOG && $log->info("RTI-friendly covers enabled for all services");
+}
+
+my $radioIcon;
+sub _radioIcon {
+	my ($httpClient, $response) = @_;
+	$radioIcon //= do {
+		my $file = catfile($pluginDir, 'HTML', 'EN', 'plugins', 'YouTubeMusic', 'html', 'images', 'radio_icon.png');
+		open(my $fh, '<:raw', $file) ? do { local $/; <$fh> } : '';
+	};
+	return unless $httpClient->connected;
+	$response->code(length $radioIcon ? 200 : 404);
+	$response->content_type('image/png');
+	$response->header('Cache-Control' => 'max-age=86400');
+	$response->header('Connection' => 'close');
+	$response->content_length(length $radioIcon);
+	$response->content($radioIcon);
+	$httpClient->send_response($response);
+	Slim::Web::HTTP::closeHTTPSocket($httpClient);
 }
 
 sub shutdownPlugin {

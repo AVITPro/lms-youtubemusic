@@ -61,6 +61,11 @@
 		<label for="pref_difmapp">[% "PLUGIN_YOUTUBEMUSIC_DIFM_LABEL" | string %]</label>
 	[% END %]
 
+	[% WRAPPER setting title="PLUGIN_YOUTUBEMUSIC_HOMEICONS" desc="PLUGIN_YOUTUBEMUSIC_HOMEICONS_DESC" %]
+		<input type="checkbox" name="pref_homeicons" id="pref_homeicons" value="1" [% IF prefs.pref_homeicons %]checked[% END %]>
+		<label for="pref_homeicons">[% "PLUGIN_YOUTUBEMUSIC_HOMEICONS_LABEL" | string %]</label>
+	[% END %]
+
 	[% WRAPPER setting title="PLUGIN_YOUTUBEMUSIC_PORT" desc="PLUGIN_YOUTUBEMUSIC_PORT_DESC" %]
 		<input type="text" class="stdedit" name="pref_port" value="[% prefs.pref_port | html %]" size="6">
 	[% END %]
