@@ -25,14 +25,14 @@ sub vidFromUrl {
 	return $url =~ m{^ytmusic://([A-Za-z0-9_-]{6,20})(?:[.?#]|$)} ? $1 : undef;
 }
 
-# Covers through Lyrion's image proxy, as a path *without* a leading slash:
-# RTI / OMS fetches art ("get_art") only for such relative paths (with a
-# leading "/" it gives its default antenna picture, or nothing). Skins add
-# the web root and their own size to it.
+# Covers through Lyrion's image proxy, as a path *without* a leading slash
+# (RTI / OMS "get_art" only loads such relative paths), resized by Lyrion to
+# a square PNG of the given size (padded, not cropped).
 sub coverUrl {
-	my $url = shift || return;
-	return $url unless $url =~ /^https?:/;
-	return 'imageproxy/' . uri_escape_utf8($url) . '/image.jpg';
+	my ($url, $size) = @_;
+	return $url unless $url && $url =~ /^https?:/;
+	$size ||= 372;
+	return 'imageproxy/' . uri_escape_utf8($url) . "/image_${size}x${size}_p.png";
 }
 
 sub cacheMeta {

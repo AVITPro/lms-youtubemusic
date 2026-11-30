@@ -40,7 +40,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from mp4adts import Converter, Mp4Error   # noqa: E402
 
-VERSION = "1.0.11"
+VERSION = "1.0.12"
 log = logging.getLogger("ytmhelper")
 
 ARGS = None
@@ -278,7 +278,7 @@ def _artists(it):
     return str(a or "")
 
 
-def _thumb(it, size=300):
+def _thumb(it, size=400):
     th = it.get("thumbnails") or []
     if isinstance(th, dict):
         th = th.get("thumbnails") or []

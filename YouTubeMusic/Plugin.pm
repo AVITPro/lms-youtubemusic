@@ -12,6 +12,7 @@ use base qw(Slim::Plugin::OPMLBased);
 use File::Spec::Functions qw(catfile);
 use URI::Escape qw(uri_escape_utf8);
 
+use Slim::Networking::SimpleAsyncHTTP;
 use Slim::Utils::Log;
 use Slim::Utils::Prefs;
 use Slim::Utils::Strings qw(string cstring);
@@ -74,14 +75,30 @@ sub _guardTouchToPlay {
 	};
 }
 
-# List covers. The web pages get the original picture (skins resize it);
-# RTI / OMS and other remote controls get a local PNG of 200x200 through
-# Lyrion's image proxy - relative path, which is what OMS's get_art loads,
-# and PNG, which RTI's item lists show (JPEG rows stay empty there).
+# List covers. The web pages get the original picture (skins resize it).
+# RTI / OMS and other remote controls get a local, already sized PNG through
+# Lyrion's image proxy: a relative path (what OMS's get_art loads), square
+# and padded (RTI shows images unscaled, so a 4:3 video thumbnail is not
+# cropped).
 sub _img {
 	my ($url, $web) = @_;
 	return $url if !$url || $web || $url !~ /^https?:/;
-	return 'imageproxy/' . uri_escape_utf8($url) . '/image_200x200_o.png';
+	return Plugins::YouTubeMusic::ProtocolHandler::coverUrl($url, 212);
+}
+
+# Let Lyrion fetch and resize the covers of a list right away, so they are
+# already in its image cache when RTI asks for them row by row.
+sub _prewarmImages {
+	my $items = shift;
+	my $port  = preferences('server')->get('httpport') || 9000;
+	my $n     = 0;
+	for my $item (@$items) {
+		my $img = $item->{image} || next;
+		next unless $img =~ m{^imageproxy/};
+		last if ++$n > 30;
+		Slim::Networking::SimpleAsyncHTTP->new(sub {}, sub {}, { timeout => 30 })
+			->get("http://127.0.0.1:$port/$img");
+	}
 }
 
 sub shutdownPlugin {
@@ -115,6 +132,7 @@ sub handleFeed {
 		my $web   = $args && $args->{isWeb};
 		my @items = map { _item($_, $web) } @{ $res->{items} || [] };
 		$cb->({ items => \@items, title => $res->{title} });
+		_prewarmImages(\@items) unless $web;
 	}, undef, 60);
 }
 
