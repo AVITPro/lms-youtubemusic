@@ -28,7 +28,7 @@ my $log = Slim::Utils::Log->addLogCategory({
 });
 
 my $prefs = preferences('plugin.youtubemusic');
-$prefs->init({ port => 9723, menu => 'radios', npsize => 300, listsize => 212, allcovers => 1, difmapp => 1, homeicons => 1 });
+$prefs->init({ port => 9723, menu => 'radios', npsize => 300, listsize => 212, allcovers => 1, difmapp => 1, homeicons => 1, favapp => 0 });
 
 my $pluginDir;
 
@@ -53,9 +53,12 @@ sub initPlugin {
 	_rtiCoversForAll() if $prefs->get('allcovers');
 
 	if ($prefs->get('homeicons')) {
-		# Favorites as an app with a heart icon (for RTI's Home page) ...
-		require Plugins::YouTubeMusic::FavApp;
-		Plugins::YouTubeMusic::FavApp->init;
+		# Optional: Favorites as an app with a heart icon (off by default -
+		# RTI's built-in Favorites keeps "Delete Favorite" working) ...
+		if ($prefs->get('favapp')) {
+			require Plugins::YouTubeMusic::FavApp;
+			Plugins::YouTubeMusic::FavApp->init;
+		}
 		# ... and a proper icon for "Internet Radio": OMS/RTI shows Lyrion's
 		# html/images/radio.png for it, so serve our picture under that name.
 		Slim::Web::Pages->addRawFunction($_, \&_radioIcon) for ('/html/images/radio.png', 'html/images/radio.png');

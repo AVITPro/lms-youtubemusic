@@ -161,8 +161,8 @@ PLUGIN_YOUTUBEMUSIC_HOMEICONS
 	SV	Ikoner för RTI Home
 
 PLUGIN_YOUTUBEMUSIC_HOMEICONS_DESC
-	EN	Adds Favorites as an app with a heart icon (put /service/favapp on RTI's Home page instead of the built-in Favorites), and gives Internet Radio a globe icon. Restart Lyrion after changing.
-	SV	Lägger till Favoriter som app med hjärtikon (lägg /service/favapp på RTI:s Home-sida i stället för de inbyggda Favoriter), och ger Internetradio en jordglobsikon. Starta om Lyrion efter ändring.
+	EN	Gives Internet Radio its own icon on RTI's Home page (replaces Lyrion's html/images/radio.png). Restart Lyrion after changing.
+	SV	Ger Internetradio en egen ikon på RTI:s Home-sida (ersätter Lyrions html/images/radio.png). Starta om Lyrion efter ändring.
 
 PLUGIN_YOUTUBEMUSIC_HOMEICONS_LABEL
 	EN	On
