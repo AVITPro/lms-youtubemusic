@@ -32,14 +32,19 @@ sub init {
 
 sub getDisplayName { 'PLUGIN_YOUTUBEMUSIC_DIFM_APP' }
 
-# use the DI.FM plugin's own icon
+# Use the DI.FM plugin's own icon. Lyrion reads the icon when the menus
+# are built, which can be before the DI.FM plugin is found - so fall back
+# to its usual icon path rather than ours.
+use constant DI_ICON => 'plugins/DIfm/html/icon.png';
+
 sub _pluginDataFor {
 	my ($class, $key) = @_;
 	return undef if $key eq 'id';      # keep its own identity in menus
-	if (my $di = diPlugin()) {
+	if (my $di = diPlugin(1)) {
 		my $v = $di->_pluginDataFor($key);
 		return $v if defined $v;
 	}
+	return DI_ICON if $key eq 'icon';
 	return Plugins::YouTubeMusic::Plugin->_pluginDataFor($key);
 }
 
@@ -47,13 +52,14 @@ sub _pluginDataFor {
 # (or, failing that, one whose module name looks like DI.FM).
 my $diClass;
 sub diPlugin {
+	my $quiet = shift;
 	return $diClass if $diClass;
 	my @mods = grep { $_ ne 'Plugins::YouTubeMusic::Plugin' }
 	           eval { Slim::Utils::PluginManager->enabledPlugins };
 	my ($byTag) = grep { my $m = $_; my $t = eval { $m->can('tag') && $m->tag }; defined $t && $t eq 'di' } @mods;
 	my ($byName) = grep { /(?:^|::)(?:DI|DIfm|DIFM|DigitallyImported|DigitallyImportedFM)(?:::|$)/i && $_->can('feed') } @mods;
 	$diClass = $byTag || $byName;
-	if (!$diClass) {
+	if (!$diClass && !$quiet) {
 		$log->warn("DI.FM plugin not found among: " . join(', ', @mods));
 	}
 	return $diClass;
