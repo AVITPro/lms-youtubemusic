@@ -11,12 +11,17 @@ use base qw(Slim::Player::Protocols::HTTP);
 
 use URI::Escape qw(uri_escape_utf8 uri_unescape);
 
+use Digest::MD5 ();
+
+use Slim::Networking::SimpleAsyncHTTP;
 use Slim::Utils::Cache;
+use Slim::Utils::Prefs;
 use Slim::Utils::Log;
 use Plugins::YouTubeMusic::Helper;
 
 my $log   = logger('plugin.youtubemusic');
 my $cache = Slim::Utils::Cache->new;
+my $prefs = preferences('plugin.youtubemusic');
 
 Slim::Player::ProtocolHandlers->registerHandler('ytmusic', __PACKAGE__);
 
@@ -25,14 +30,59 @@ sub vidFromUrl {
 	return $url =~ m{^ytmusic://([A-Za-z0-9_-]{6,20})(?:[.?#]|$)} ? $1 : undef;
 }
 
-# Covers through Lyrion's image proxy, as a path *without* a leading slash
-# (RTI / OMS "get_art" only loads such relative paths), resized by Lyrion to
-# a square PNG of the given size (padded, not cropped).
+# Covers for RTI / OMS: a short, plain path ("ytmcover?k=<key>&s=<size>",
+# no leading slash, no %-escapes). The long imageproxy paths with
+# %-escaped Google URLs come out empty (or as OMS's antenna picture) in
+# RTI item lists, though OMS itself serves them fine. The handler below
+# answers with a square PNG of the requested size, made by Lyrion's image
+# proxy from the original picture.
 sub coverUrl {
 	my ($url, $size) = @_;
 	return $url unless $url && $url =~ /^https?:/;
-	$size ||= 372;
+	$size = 300 unless ($size // "") =~ /^\d{2,4}$/;
+	my $k = substr(Digest::MD5::md5_hex($url), 0, 16);
+	$cache->set("ytm_img_$k", $url, '30 days') unless ($cache->get("ytm_img_$k") // '') eq $url;
+	return "ytmcover?k=$k&s=$size";
+}
+
+sub imageproxyPath {
+	my ($url, $size) = @_;
 	return 'imageproxy/' . uri_escape_utf8($url) . "/image_${size}x${size}_p.png";
+}
+
+sub coverHandler {
+	my ($httpClient, $response) = @_;
+
+	my %q    = $response->request->uri->query_form;
+	my $k    = ($q{k} // '') =~ /^([0-9a-f]{16})$/ ? $1 : '';
+	my $size = ($q{s} // '') =~ /^(\d{2,4})$/ ? $1 : 300;
+	my $url  = $k ? $cache->get("ytm_img_$k") : undef;
+
+	my $send = sub {
+		my ($code, $type, $body) = @_;
+		return unless $httpClient->connected;
+		$response->code($code);
+		$response->content_type($type);
+		$response->header('Cache-Control' => 'max-age=86400') if $code == 200;
+		$response->header('Connection' => 'close');
+		$response->content_length(length $body);
+		$response->content($body);
+		$httpClient->send_response($response);
+		Slim::Web::HTTP::closeHTTPSocket($httpClient);
+	};
+
+	return $send->(404, 'text/plain', 'not found') unless $url;
+
+	my $port = Slim::Utils::Prefs::preferences('server')->get('httpport') || 9000;
+	Slim::Networking::SimpleAsyncHTTP->new(
+		sub {
+			my $http = shift;
+			my $type = $http->headers->content_type || 'image/png';
+			$send->(200, $type, $http->content);
+		},
+		sub { $send->(404, 'text/plain', 'no cover') },
+		{ timeout => 30 },
+	)->get("http://127.0.0.1:$port/" . imageproxyPath($url, $size));
 }
 
 sub cacheMeta {
@@ -181,8 +231,8 @@ sub getMetadataFor {
 		artist   => $meta->{artist},
 		album    => $meta->{album},
 		duration => $meta->{duration},
-		cover    => coverUrl($meta->{image}) || $icon,
-		icon     => coverUrl($meta->{image}) || $icon,
+		cover    => coverUrl($meta->{image}, $prefs->get('npsize') || 300) || $icon,
+		icon     => coverUrl($meta->{image}, $prefs->get('npsize') || 300) || $icon,
 		type     => 'AAC (YouTube Music)',
 		bitrate  => '128k',
 	};

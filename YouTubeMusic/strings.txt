@@ -103,3 +103,19 @@ PLUGIN_YOUTUBEMUSIC_MENU_RADIOS
 PLUGIN_YOUTUBEMUSIC_MENU_APPS
 	EN	My Apps
 	SV	Mina appar
+
+PLUGIN_YOUTUBEMUSIC_COVERS
+	EN	Cover size for RTI
+	SV	Omslagsstorlek för RTI
+
+PLUGIN_YOUTUBEMUSIC_COVERS_DESC
+	EN	Size in pixels of the square covers sent to RTI / OMS (RTI shows them unscaled). Match your Now Playing image and your list / Target Cover image. Takes effect for new lists and songs.
+	SV	Storlek i pixlar på de kvadratiska omslag som skickas till RTI / OMS (RTI visar dem oskalade). Anpassa till din Now Playing-bild och till list- / Target Cover-bilden. Gäller nya listor och låtar.
+
+PLUGIN_YOUTUBEMUSIC_NPSIZE
+	EN	Now Playing
+	SV	Spelas nu
+
+PLUGIN_YOUTUBEMUSIC_LISTSIZE
+	EN	Lists
+	SV	Listor

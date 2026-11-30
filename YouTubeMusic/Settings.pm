@@ -12,7 +12,7 @@ my $prefs = preferences('plugin.youtubemusic');
 
 sub name { Slim::Web::HTTP::CSRF->protectName('PLUGIN_YOUTUBEMUSIC') }
 sub page { Slim::Web::HTTP::CSRF->protectURI('plugins/YouTubeMusic/settings/basic.html') }
-sub prefs { ($prefs, qw(port menu)) }
+sub prefs { ($prefs, qw(port menu npsize listsize)) }
 
 sub handler {
 	my ($class, $client, $params, $callback, @args) = @_;

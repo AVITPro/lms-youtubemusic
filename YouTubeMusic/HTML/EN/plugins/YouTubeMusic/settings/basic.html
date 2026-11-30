@@ -46,6 +46,11 @@
 		</select>
 	[% END %]
 
+	[% WRAPPER setting title="PLUGIN_YOUTUBEMUSIC_COVERS" desc="PLUGIN_YOUTUBEMUSIC_COVERS_DESC" %]
+		[% "PLUGIN_YOUTUBEMUSIC_NPSIZE" | string %] <input type="text" class="stdedit" name="pref_npsize" value="[% prefs.pref_npsize | html %]" size="4"> px &nbsp;
+		[% "PLUGIN_YOUTUBEMUSIC_LISTSIZE" | string %] <input type="text" class="stdedit" name="pref_listsize" value="[% prefs.pref_listsize | html %]" size="4"> px
+	[% END %]
+
 	[% WRAPPER setting title="PLUGIN_YOUTUBEMUSIC_PORT" desc="PLUGIN_YOUTUBEMUSIC_PORT_DESC" %]
 		<input type="text" class="stdedit" name="pref_port" value="[% prefs.pref_port | html %]" size="6">
 	[% END %]

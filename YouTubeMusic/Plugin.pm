@@ -13,6 +13,7 @@ use File::Spec::Functions qw(catfile);
 use URI::Escape qw(uri_escape_utf8);
 
 use Slim::Networking::SimpleAsyncHTTP;
+use Slim::Web::Pages;
 use Slim::Utils::Log;
 use Slim::Utils::Prefs;
 use Slim::Utils::Strings qw(string cstring);
@@ -27,7 +28,7 @@ my $log = Slim::Utils::Log->addLogCategory({
 });
 
 my $prefs = preferences('plugin.youtubemusic');
-$prefs->init({ port => 9723, menu => 'radios' });
+$prefs->init({ port => 9723, menu => 'radios', npsize => 300, listsize => 212 });
 
 my $pluginDir;
 
@@ -49,6 +50,9 @@ sub initPlugin {
 	);
 
 	_guardTouchToPlay();
+
+	# covers for RTI / OMS (see ProtocolHandler::coverUrl)
+	Slim::Web::Pages->addRawFunction($_, \&Plugins::YouTubeMusic::ProtocolHandler::coverHandler) for ('/ytmcover', 'ytmcover');
 
 	if (main::WEBUI) {
 		require Plugins::YouTubeMusic::Settings;
@@ -83,7 +87,7 @@ sub _guardTouchToPlay {
 sub _img {
 	my ($url, $web) = @_;
 	return $url if !$url || $web || $url !~ /^https?:/;
-	return Plugins::YouTubeMusic::ProtocolHandler::coverUrl($url, 212);
+	return Plugins::YouTubeMusic::ProtocolHandler::coverUrl($url, $prefs->get('listsize') || 212);
 }
 
 # Let Lyrion fetch and resize the covers of a list right away, so they are
@@ -94,7 +98,7 @@ sub _prewarmImages {
 	my $n     = 0;
 	for my $item (@$items) {
 		my $img = $item->{image} || next;
-		next unless $img =~ m{^imageproxy/};
+		next unless $img =~ m{^ytmcover\?};
 		last if ++$n > 30;
 		Slim::Networking::SimpleAsyncHTTP->new(sub {}, sub {}, { timeout => 30 })
 			->get("http://127.0.0.1:$port/$img");
